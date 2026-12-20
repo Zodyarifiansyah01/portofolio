@@ -266,9 +266,13 @@ const About = () => {
       );
     }, containerRef);
 
-    const refresh = () => ScrollTrigger.refresh();
-
-    const raf = requestAnimationFrame(() => requestAnimationFrame(refresh));
+    let isMounted = true;
+    const refresh = () => {
+      if (isMounted) ScrollTrigger.refresh();
+    };
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(refresh),
+    );
 
     document.fonts?.ready.then(refresh);
 
@@ -277,6 +281,7 @@ const About = () => {
     }
 
     return () => {
+      isMounted = false;
       cancelAnimationFrame(raf);
       window.removeEventListener("load", refresh);
       context.revert();
@@ -292,6 +297,7 @@ const About = () => {
         {/* Background grid */}
         <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(to_right,#17171712_1px,transparent_1px),linear-gradient(to_bottom,#17171712_1px,transparent_1px)] [background-size:2.5rem_2.5rem] sm:[background-size:5rem_5rem]" />
 
+        {/* Ambient shape */}
         <div
           ref={pointerCircleRef}
           id="pointer-circle"
