@@ -17,7 +17,6 @@ const About = () => {
   const portfolioContentRef = useRef(null);
 
   const progressRef = useRef(null);
-
   const pointerCircleRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -267,7 +266,21 @@ const About = () => {
       );
     }, containerRef);
 
-    return () => context.revert();
+    const refresh = () => ScrollTrigger.refresh();
+
+    const raf = requestAnimationFrame(() => requestAnimationFrame(refresh));
+
+    document.fonts?.ready.then(refresh);
+
+    if (document.readyState !== "complete") {
+      window.addEventListener("load", refresh, { once: true });
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", refresh);
+      context.revert();
+    };
   }, []);
 
   return (
