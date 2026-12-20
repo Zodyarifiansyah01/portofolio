@@ -17,7 +17,6 @@ const About = () => {
   const portfolioContentRef = useRef(null);
 
   const progressRef = useRef(null);
-
   const pointerCircleRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -267,7 +266,21 @@ const About = () => {
       );
     }, containerRef);
 
-    return () => context.revert();
+    const refresh = () => ScrollTrigger.refresh();
+
+    const raf = requestAnimationFrame(() => requestAnimationFrame(refresh));
+
+    document.fonts?.ready.then(refresh);
+
+    if (document.readyState !== "complete") {
+      window.addEventListener("load", refresh, { once: true });
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", refresh);
+      context.revert();
+    };
   }, []);
 
   return (
@@ -279,7 +292,6 @@ const About = () => {
         {/* Background grid */}
         <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(to_right,#17171712_1px,transparent_1px),linear-gradient(to_bottom,#17171712_1px,transparent_1px)] [background-size:2.5rem_2.5rem] sm:[background-size:5rem_5rem]" />
 
-        {/* Ambient shape */}
         <div
           ref={pointerCircleRef}
           id="pointer-circle"
