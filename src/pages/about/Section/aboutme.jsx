@@ -20,6 +20,14 @@ const About = () => {
   const pointerCircleRef = useRef(null);
 
   useLayoutEffect(() => {
+    let mm;
+    let timer;
+    let cancelled = false;
+
+    const refresh = () => {
+      if (!cancelled) ScrollTrigger.refresh();
+    };
+
     const context = gsap.context(() => {
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
@@ -47,25 +55,14 @@ const About = () => {
         autoAlpha: 1,
         filter: "blur(0px)",
       });
-
-      gsap.set(studyContentRef.current, {
-        y: 80,
-        autoAlpha: 0,
-        filter: "blur(10px)",
-      });
-
-      gsap.set(skillContentRef.current, {
-        y: 80,
-        autoAlpha: 0,
-        filter: "blur(10px)",
-      });
-
-      gsap.set(portfolioContentRef.current, {
-        y: 80,
-        autoAlpha: 0,
-        filter: "blur(10px)",
-      });
-
+      gsap.set(
+        [
+          studyContentRef.current,
+          skillContentRef.current,
+          portfolioContentRef.current,
+        ],
+        { y: 80, autoAlpha: 0, filter: "blur(10px)" },
+      );
       gsap.set(
         [
           aboutRef.current,
@@ -73,15 +70,10 @@ const About = () => {
           skillRef.current,
           portfolioRef.current,
         ],
-        {
-          autoAlpha: 1,
-        },
+        { autoAlpha: 1 },
       );
 
-      // matchMedia: nilai transform pointer disesuaikan per breakpoint
-      // supaya di layar sempit lingkaran dekoratif tidak "kabur" jauh
-      // keluar viewport atau menyebabkan scroll horizontal.
-      const mm = gsap.matchMedia();
+      mm = gsap.matchMedia();
 
       mm.add(
         {
@@ -128,15 +120,9 @@ const About = () => {
           timeline
             .to(
               progressRef.current,
-              {
-                scaleX: 1,
-                ease: "none",
-                duration: 1,
-              },
+              { scaleX: 1, ease: "none", duration: 1 },
               0,
             )
-
-            // ABOUT — 0% → 25%
             .to(
               aboutContentRef.current,
               {
@@ -148,8 +134,6 @@ const About = () => {
               },
               0.2,
             )
-
-            // Pointer: ABOUT → STUDY
             .to(
               pointerCircleRef.current,
               {
@@ -160,8 +144,6 @@ const About = () => {
               },
               0.2,
             )
-
-            // STUDY — 25% → 50%
             .to(
               studyContentRef.current,
               {
@@ -173,7 +155,6 @@ const About = () => {
               },
               0.25,
             )
-
             .to(
               studyContentRef.current,
               {
@@ -185,8 +166,6 @@ const About = () => {
               },
               0.45,
             )
-
-            // Pointer: STUDY → SKILL
             .to(
               pointerCircleRef.current,
               {
@@ -197,8 +176,6 @@ const About = () => {
               },
               0.45,
             )
-
-            // SKILL — 50% → 75%
             .to(
               skillContentRef.current,
               {
@@ -210,7 +187,6 @@ const About = () => {
               },
               0.5,
             )
-
             .to(
               skillContentRef.current,
               {
@@ -222,8 +198,6 @@ const About = () => {
               },
               0.7,
             )
-
-            // Pointer: SKILL → PORTFOLIO
             .to(
               pointerCircleRef.current,
               {
@@ -234,8 +208,6 @@ const About = () => {
               },
               0.7,
             )
-
-            // PORTFOLIO — 75% → 100%
             .to(
               portfolioContentRef.current,
               {
@@ -247,8 +219,6 @@ const About = () => {
               },
               0.75,
             )
-
-            // Pointer akhir
             .to(
               pointerCircleRef.current,
               {
@@ -259,14 +229,25 @@ const About = () => {
               },
               0.85,
             );
-
-          // cleanup khusus untuk breakpoint ini
-          return () => timeline.kill();
+          // JANGAN return timeline.kill() di sini
         },
       );
+
+      // Hitung ulang setelah layout benar-benar final
+      requestAnimationFrame(() => requestAnimationFrame(refresh));
+      document.fonts?.ready.then(refresh);
+      timer = setTimeout(refresh, 500);
     }, containerRef);
 
-    return () => context.revert();
+    window.addEventListener("load", refresh);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener("load", refresh);
+      mm?.revert();
+      context.revert();
+    };
   }, []);
 
   return (
