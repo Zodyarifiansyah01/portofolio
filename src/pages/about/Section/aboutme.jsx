@@ -20,35 +20,69 @@ const About = () => {
   const pointerCircleRef = useRef(null);
 
   useLayoutEffect(() => {
-    let cancelled = false;
-    let mm;
+    const context = gsap.context(() => {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
 
-    // 1) State awal langsung, supaya tidak ada flash
-    const initCtx = gsap.context(() => {
+      if (reduceMotion) {
+        gsap.set(
+          [
+            aboutRef.current,
+            studyRef.current,
+            skillRef.current,
+            portfolioRef.current,
+            aboutContentRef.current,
+            studyContentRef.current,
+            skillContentRef.current,
+            portfolioContentRef.current,
+          ],
+          { clearProps: "all" },
+        );
+        return;
+      }
+
       gsap.set(aboutContentRef.current, {
         y: 0,
         autoAlpha: 1,
         filter: "blur(0px)",
       });
+
+      gsap.set(studyContentRef.current, {
+        y: 80,
+        autoAlpha: 0,
+        filter: "blur(10px)",
+      });
+
+      gsap.set(skillContentRef.current, {
+        y: 80,
+        autoAlpha: 0,
+        filter: "blur(10px)",
+      });
+
+      gsap.set(portfolioContentRef.current, {
+        y: 80,
+        autoAlpha: 0,
+        filter: "blur(10px)",
+      });
+
       gsap.set(
         [
-          studyContentRef.current,
-          skillContentRef.current,
-          portfolioContentRef.current,
+          aboutRef.current,
+          studyRef.current,
+          skillRef.current,
+          portfolioRef.current,
         ],
-        { y: 80, autoAlpha: 0, filter: "blur(10px)" },
+        {
+          autoAlpha: 1,
+        },
       );
-    }, containerRef);
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+      // matchMedia: nilai transform pointer disesuaikan per breakpoint
+      // supaya di layar sempit lingkaran dekoratif tidak "kabur" jauh
+      // keluar viewport atau menyebabkan scroll horizontal.
+      const mm = gsap.matchMedia();
 
-    // 2) ScrollTrigger dibuat setelah halaman benar-benar siap
-    const build = () => {
-      if (cancelled || reduceMotion || !containerRef.current) return;
-
-      mm = gsap.matchMedia();
       mm.add(
         {
           isMobile: "(max-width: 639px)",
@@ -58,7 +92,7 @@ const About = () => {
         (ctx) => {
           const { isMobile, isTablet } = ctx.conditions;
 
-          const pm = isMobile
+          const pointerMoves = isMobile
             ? [
                 { x: -140, y: -60 },
                 { x: -260, y: 60 },
@@ -79,76 +113,175 @@ const About = () => {
                   { x: 300, y: -250 },
                 ];
 
-          const stage = containerRef.current.querySelector(".about-stage");
-          const out = {
-            y: -100,
-            autoAlpha: 0,
-            filter: "blur(10px)",
-            duration: 0.15,
-            ease: "power2.inOut",
-          };
-          const into = {
-            y: 0,
-            autoAlpha: 1,
-            filter: "blur(0px)",
-            duration: 0.15,
-            ease: "power2.out",
-          };
-          const move = (i) => ({
-            x: pm[i].x,
-            y: pm[i].y,
-            duration: 0.25,
-            ease: "power2.inOut",
-          });
-
-          const tl = gsap.timeline({
+          const timeline = gsap.timeline({
             scrollTrigger: {
               trigger: containerRef.current,
               start: "top top",
               end: "bottom bottom",
               scrub: 1,
-              pin: stage,
+              pin: ".about-stage",
               anticipatePin: 1,
-              invalidateOnRefresh: true,
-              markers: true, // hapus setelah beres
+              // invalidateOnRefresh: true,
+              markers: true,
             },
           });
 
-          tl.to(
-            progressRef.current,
-            { scaleX: 1, ease: "none", duration: 1 },
-            0,
-          )
-            .to(aboutContentRef.current, { ...out, duration: 0.25 }, 0.2)
-            .to(pointerCircleRef.current, move(0), 0.2)
-            .to(studyContentRef.current, into, 0.25)
-            .to(studyContentRef.current, out, 0.45)
-            .to(pointerCircleRef.current, move(1), 0.45)
-            .to(skillContentRef.current, into, 0.5)
-            .to(skillContentRef.current, out, 0.7)
-            .to(pointerCircleRef.current, move(2), 0.7)
-            .to(portfolioContentRef.current, into, 0.75)
-            .to(pointerCircleRef.current, move(3), 0.85);
+          timeline
+            .to(
+              progressRef.current,
+              {
+                scaleX: 1,
+                ease: "none",
+                duration: 1,
+              },
+              0,
+            )
+
+            // ABOUT — 0% → 25%
+            .to(
+              aboutContentRef.current,
+              {
+                y: -100,
+                autoAlpha: 0,
+                filter: "blur(10px)",
+                duration: 0.25,
+                ease: "power2.inOut",
+              },
+              0.2,
+            )
+
+            // Pointer: ABOUT → STUDY
+            .to(
+              pointerCircleRef.current,
+              {
+                x: pointerMoves[0].x,
+                y: pointerMoves[0].y,
+                duration: 0.25,
+                ease: "power2.inOut",
+              },
+              0.2,
+            )
+
+            // STUDY — 25% → 50%
+            .to(
+              studyContentRef.current,
+              {
+                y: 0,
+                autoAlpha: 1,
+                filter: "blur(0px)",
+                duration: 0.15,
+                ease: "power2.out",
+              },
+              0.25,
+            )
+
+            .to(
+              studyContentRef.current,
+              {
+                y: -100,
+                autoAlpha: 0,
+                filter: "blur(10px)",
+                duration: 0.15,
+                ease: "power2.inOut",
+              },
+              0.45,
+            )
+
+            // Pointer: STUDY → SKILL
+            .to(
+              pointerCircleRef.current,
+              {
+                x: pointerMoves[1].x,
+                y: pointerMoves[1].y,
+                duration: 0.25,
+                ease: "power2.inOut",
+              },
+              0.45,
+            )
+
+            // SKILL — 50% → 75%
+            .to(
+              skillContentRef.current,
+              {
+                y: 0,
+                autoAlpha: 1,
+                filter: "blur(0px)",
+                duration: 0.15,
+                ease: "power2.out",
+              },
+              0.5,
+            )
+
+            .to(
+              skillContentRef.current,
+              {
+                y: -100,
+                autoAlpha: 0,
+                filter: "blur(10px)",
+                duration: 0.15,
+                ease: "power2.inOut",
+              },
+              0.7,
+            )
+
+            // Pointer: SKILL → PORTFOLIO
+            .to(
+              pointerCircleRef.current,
+              {
+                x: pointerMoves[2].x,
+                y: pointerMoves[2].y,
+                duration: 0.25,
+                ease: "power2.inOut",
+              },
+              0.7,
+            )
+
+            // PORTFOLIO — 75% → 100%
+            .to(
+              portfolioContentRef.current,
+              {
+                y: 0,
+                autoAlpha: 1,
+                filter: "blur(0px)",
+                duration: 0.15,
+                ease: "power2.out",
+              },
+              0.75,
+            )
+
+            // Pointer akhir
+            .to(
+              pointerCircleRef.current,
+              {
+                x: pointerMoves[3].x,
+                y: pointerMoves[3].y,
+                duration: 0.25,
+                ease: "power2.inOut",
+              },
+              0.85,
+            );
+
+          // cleanup khusus untuk breakpoint ini
+          return () => timeline.kill();
         },
       );
+    }, containerRef);
 
-      ScrollTrigger.refresh();
-      console.log("ScrollTrigger aktif:", ScrollTrigger.getAll().length);
-    };
+    let cancelled = false;
+    let refreshFrame;
 
-    const pageLoaded = new Promise((res) => {
-      if (document.readyState === "complete") res();
-      else window.addEventListener("load", res, { once: true });
-    });
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
 
-    Promise.all([document.fonts?.ready, pageLoaded]).then(() => {
-      requestAnimationFrame(() => requestAnimationFrame(build));
+      refreshFrame = requestAnimationFrame(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
     });
 
     return () => {
       cancelled = true;
-      mm?.revert();
-      initCtx.revert();
+      if (refreshFrame) cancelAnimationFrame(refreshFrame);
+      context.revert();
     };
   }, []);
 
