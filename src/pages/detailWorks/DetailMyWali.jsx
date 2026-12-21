@@ -5,12 +5,7 @@ import CaseWorkTop from "../../components/CaseWorkTop";
 import PortofolioDisplay from "../../components/PortfolioDisplay";
 import TechBadge from "../../components/TechBadge";
 import { SiJavascript, SiTailwindcss } from "react-icons/si";
-import {
-  FiCreditCard,
-  FiAward,
-  FiUserCheck,
-  FiFileText,
-} from "react-icons/fi";
+import { FiCreditCard, FiAward, FiUserCheck, FiFileText } from "react-icons/fi";
 
 const features = [
   {
@@ -83,13 +78,15 @@ const DetailMyWali = ({ dataId }) => {
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.8 }}
         >
-          <strong className="text-lg block mb-2">Deskripsi Aplikasi My Wali</strong>
+          <strong className="text-lg block mb-2">
+            Deskripsi Aplikasi My Wali
+          </strong>
           <p className="text-base lg:text-lg leading-relaxed mb-4">
-            My Wali adalah platform pemantauan pendidikan yang membantu orang tua
-            mengikuti perkembangan akademik anak yang sedang berkuliah. Pembayaran,
-            nilai, kehadiran, dan transkrip dapat diakses melalui satu aplikasi yang
-            terintegrasi sehingga proses administrasi kampus dapat dipantau dengan
-            lebih mudah dan transparan.
+            My Wali adalah platform pemantauan pendidikan yang membantu orang
+            tua mengikuti perkembangan akademik anak yang sedang berkuliah.
+            Pembayaran, nilai, kehadiran, dan transkrip dapat diakses melalui
+            satu aplikasi yang terintegrasi sehingga proses administrasi kampus
+            dapat dipantau dengan lebih mudah dan transparan.
           </p>
         </motion.div>
 
@@ -99,7 +96,9 @@ const DetailMyWali = ({ dataId }) => {
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 1 }}
         >
-          <strong className="text-lg block mb-2">Fitur Utama yang Dikembangkan</strong>
+          <strong className="text-lg block mb-2">
+            Fitur Utama yang Dikembangkan
+          </strong>
           <ul className="list-decimal text-base lg:text-lg ml-6">
             {features.map((fitur) => (
               <li key={fitur.title} className="leading-relaxed">
@@ -137,7 +136,9 @@ const DetailMyWali = ({ dataId }) => {
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 1.4 }}
           >
-            <strong className="text-lg block mb-2">Kontribusi Teknis Utama</strong>
+            <strong className="text-lg block mb-2">
+              Kontribusi Teknis Utama
+            </strong>
             <ul className="list-disc text-base lg:text-lg ml-6">
               {contributions.map((point) => (
                 <li key={point} className="leading-relaxed">
@@ -154,7 +155,9 @@ const DetailMyWali = ({ dataId }) => {
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 1.6 }}
         >
-          <strong className="text-lg block mb-2">Teknologi yang Digunakan</strong>
+          <strong className="text-lg block mb-2">
+            Teknologi yang Digunakan
+          </strong>
           <div className="flex flex-wrap gap-4 mt-4">
             <TechBadge icon={<SiJavascript />} name="JavaScript" />
             <TechBadge icon={<SiTailwindcss />} name="Tailwind CSS" />
