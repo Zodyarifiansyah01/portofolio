@@ -262,11 +262,21 @@ const About = () => {
         },
       );
       const refresh = () => ScrollTrigger.refresh();
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(refresh);
+      }
+
+      if (document.readyState !== "complete") {
+        onLoad = refresh;
+        window.addEventListener("load", onLoad);
+      }
       const timer = setTimeout(refresh, 300);
       return () => clearTimeout(timer);
     }, containerRef);
 
-    return () => context.revert();
+    if (onLoad) window.removeEventListener("load", onLoad);
+    mm?.revert();
+    context.revert();
   }, []);
 
   return (
