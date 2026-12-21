@@ -259,33 +259,14 @@ const About = () => {
               },
               0.85,
             );
-
-          // cleanup khusus untuk breakpoint ini
-          return () => timeline.kill();
         },
       );
+      const refresh = () => ScrollTrigger.refresh();
+      const timer = setTimeout(refresh, 300);
+      return () => clearTimeout(timer);
     }, containerRef);
 
-    let isMounted = true;
-    const refresh = () => {
-      if (isMounted) ScrollTrigger.refresh();
-    };
-    const raf = requestAnimationFrame(() =>
-      requestAnimationFrame(refresh),
-    );
-
-    document.fonts?.ready.then(refresh);
-
-    if (document.readyState !== "complete") {
-      window.addEventListener("load", refresh, { once: true });
-    }
-
-    return () => {
-      isMounted = false;
-      cancelAnimationFrame(raf);
-      window.removeEventListener("load", refresh);
-      context.revert();
-    };
+    return () => context.revert();
   }, []);
 
   return (
