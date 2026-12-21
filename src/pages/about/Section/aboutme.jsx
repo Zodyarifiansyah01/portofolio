@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { Link } from "react-router-dom";
+import { imagesdata } from "../../../data";
 
 const skills = [
   "React.js",
@@ -13,24 +15,6 @@ const skills = [
   "Git",
   "REST API",
   "Responsive Design",
-];
-
-const projects = [
-  {
-    number: "01",
-    title: "Unit Layanan Terpadu",
-    category: "Web Design / Development",
-  },
-  {
-    number: "02",
-    title: "Physiotherapy Clinic",
-    category: "Web Design / Development",
-  },
-  {
-    number: "03",
-    title: "E-Canteen",
-    category: "Web Design / Development",
-  },
 ];
 
 const SectionLabel = ({ index, children }) => (
@@ -118,9 +102,12 @@ const About = () => {
             className="mt-8 flex flex-col gap-4 sm:mt-12 sm:flex-row sm:items-end sm:justify-between sm:gap-8"
           >
             <p className="max-w-2xl text-base leading-relaxed text-[#171717]/75 md:text-xl">
-              Saya lulusan Teknik Informatika Universitas Esa Unggul (2023) yang
-              senang mengubah masalah kompleks menjadi pengalaman digital yang
-              sederhana, indah, dan intuitif.
+              Saya lulusan Teknik Informatika Universitas Esa Unggul tahun
+              <em className="font-normal text-[#d45d3f]"> 2023</em>. Saya
+              tertarik pada dunia pembuatan website dan aplikasi, terutama
+              bagaimana membuat tampilan yang indah sekaligus mudah digunakan.
+              Saya senang belajar hal baru dan selalu berusaha menghadirkan
+              solusi digital yang benar-benar berguna bagi penggunanya.
             </p>
 
             <span className="hidden shrink-0 text-right text-xs uppercase tracking-[0.2em] text-[#171717]/40 sm:block">
@@ -223,30 +210,42 @@ const About = () => {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-14 sm:grid-cols-2 md:grid-cols-3">
-            {projects.map((project) => (
-              <a
-                key={project.number}
-                href="#"
+            {imagesdata.map((item, index) => (
+              <Link
+                key={item.id}
+                to={`/Detail-Works/${item.slug}`}
                 className="group relative flex min-h-[13rem] flex-col justify-between overflow-hidden rounded-sm border border-[#171717]/25 p-5 transition-all duration-500 hover:-translate-y-1 hover:border-[#d45d3f] hover:bg-[#d45d3f] hover:text-[#e7e3dc] sm:min-h-[16rem]"
               >
-                <div className="flex items-start justify-between">
-                  <span className="text-xs text-[#171717]/40 transition-colors group-hover:text-[#e7e3dc]/70">
-                    {project.number}
-                  </span>
-                  <span className="text-lg transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1">
-                    ↗
-                  </span>
+                <div>
+                  <div className="flex items-start justify-between">
+                    <span className="text-xs text-[#171717]/40 transition-colors group-hover:text-[#e7e3dc]/70">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-lg transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1">
+                      ↗
+                    </span>
+                  </div>
+
+                  {/* Gambar kecil: muncul saat hover */}
+                  <div className="mt-3 h-0 overflow-hidden opacity-0 transition-all duration-500 ease-out group-hover:h-24 group-hover:opacity-100">
+                    <img
+                      src={item.img}
+                      alt={item.titleApp}
+                      loading="lazy"
+                      className="h-24 w-full rounded-sm object-cover"
+                    />
+                  </div>
                 </div>
 
                 <div>
                   <h3 className="font-noto-serif text-2xl leading-tight sm:text-3xl">
-                    {project.title}
+                    {item.titleApp}
                   </h3>
                   <p className="mt-3 text-[10px] uppercase tracking-[0.15em] text-[#171717]/50 transition-colors group-hover:text-[#e7e3dc]/80">
-                    {project.category}
+                    {item.title}
                   </p>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
