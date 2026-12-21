@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const PageTransition = () => {
    const location = useLocation();
@@ -8,7 +11,10 @@ const PageTransition = () => {
    useEffect(() => {
       const tl = gsap.timeline({
          onStart: () => (document.body.style.overflow = ""),
-         onComplete: () => (document.body.style.overflow = ""),
+         onComplete: () => {
+            document.body.style.overflow = "";
+            ScrollTrigger.refresh();
+         },
       });
 
       const split = new SplitText("#title-page-transition", {

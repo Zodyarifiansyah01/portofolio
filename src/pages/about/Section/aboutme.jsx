@@ -17,7 +17,6 @@ const About = () => {
   const portfolioContentRef = useRef(null);
 
   const progressRef = useRef(null);
-
   const pointerCircleRef = useRef(null);
 
   useLayoutEffect(() => {
