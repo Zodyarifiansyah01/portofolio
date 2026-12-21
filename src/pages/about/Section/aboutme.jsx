@@ -17,6 +17,7 @@ const About = () => {
   const portfolioContentRef = useRef(null);
 
   const progressRef = useRef(null);
+
   const pointerCircleRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -259,24 +260,14 @@ const About = () => {
               },
               0.85,
             );
+
+          // cleanup khusus untuk breakpoint ini
+          return () => timeline.kill();
         },
       );
-      const refresh = () => ScrollTrigger.refresh();
-      if (document.fonts?.ready) {
-        document.fonts.ready.then(refresh);
-      }
-
-      if (document.readyState !== "complete") {
-        onLoad = refresh;
-        window.addEventListener("load", onLoad);
-      }
-      const timer = setTimeout(refresh, 300);
-      return () => clearTimeout(timer);
     }, containerRef);
 
-    if (onLoad) window.removeEventListener("load", onLoad);
-    mm?.revert();
-    context.revert();
+    return () => context.revert();
   }, []);
 
   return (
