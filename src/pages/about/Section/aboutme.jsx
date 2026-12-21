@@ -111,9 +111,10 @@ const About = () => {
               start: "top top",
               end: "bottom bottom",
               scrub: 1,
-              pin: ".about-stage",
+              pin: containerRef.current.querySelector(".about-stage"),
               anticipatePin: 1,
               invalidateOnRefresh: true,
+              markers: true,
             },
           });
 
